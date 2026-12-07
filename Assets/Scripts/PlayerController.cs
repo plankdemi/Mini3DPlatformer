@@ -5,25 +5,40 @@ public class PlayerController : MonoBehaviour
 {
     Vector2 playerInput;
 
-    Rigidbody rb;
+    Rigidbody playerRb;
 
 
     [SerializeField]
     private GameObject playerBody;
     private int speed = 7;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     void Awake()
     {
-        rb = playerBody.GetComponent<Rigidbody>();
+        playerRb = playerBody.GetComponent<Rigidbody>();
     }
 
-    // Update is called once per frame
+    void Update()
+    {
+        Vector3 movementDirection = new Vector3(playerInput.x, 0f, playerInput.y);
+        if (movementDirection.sqrMagnitude > 0.001f)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(movementDirection);
+            playerBody.transform.rotation = Quaternion.RotateTowards(
+                playerBody.transform.rotation,
+                targetRotation,
+                360f * Time.deltaTime
+                );
+        }
+    }
+
+
+
     void FixedUpdate()
     {
-        rb.linearVelocity = new Vector3(playerInput.x * speed, rb.linearVelocity.y, playerInput.y * speed);
+        playerRb.linearVelocity = new Vector3(playerInput.x * speed, playerRb.linearVelocity.y, playerInput.y * speed);
     }
     void OnMove(InputValue input)
     {
-        playerInput = input.Get<Vector2>();
+        playerInput = input.Get<Vector2>().normalized;
     }
 }
